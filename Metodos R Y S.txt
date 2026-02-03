@@ -1,0 +1,59 @@
+try
+{
+    var processes = Process.GetProcessesByName("HD-Player");
+    if (processes.Length == 0)
+    {
+        Console.Beep(240, 300);
+        Sta.Text = "Emulador no encontrado";
+        return;
+    }
+
+    string search = "";   // Asegúrate de que este patrón AoB esté bien definido
+    string replace = "";  // Asegúrate de que este valor sea válido
+
+    bool ok = false;
+
+    try
+    {
+        var pid = processes[0].Id;
+        memory.OpenProcess(pid);
+
+        var results = await memory.AoBScan(search, writable: true, isExecutable: true);
+        if (results == null || results.Count == 0)
+        {
+            Sta.Text = "No se encontraron coincidencias";
+            Console.Beep(240, 300);
+            return;
+        }
+
+        Parallel.ForEach(results, addr =>
+        {
+            memory.WriteMemory(addr.ToString("X"), "bytes", replace);
+        });
+
+        ok = true;
+    }
+    catch (Exception innerEx)
+    {
+        Sta.Text = $"Error interno: {innerEx.Message}";
+        Console.Beep(240, 300);
+        return;
+    }
+
+    if (ok)
+    {
+        Console.Beep(600, 300);
+        Sta.Text = "Vision Hack Activado";
+
+        statusPanel?.UpdateVisionHack(true);
+    }
+    else
+    {
+        Console.Beep(240, 300);
+        Sta.Text = "Error al activar Vision Hack";
+    }
+}
+catch (Exception ex)
+{
+    Sta.Text = $"Error general: {ex.Message}";
+}

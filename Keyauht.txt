@@ -1,0 +1,71 @@
+        // Inicializamos la API de KeyAuth
+        public static api UnlimitedAPI = new api(
+           name: "PANEL DLLL", // App name
+    ownerid: "E320KfuqKw", // Account ID
+                 secret: "50f538ea2572ed4b4fe4ed1c03a215ca552a4ddc8a5c260a5bcf9785fdcbcb48",
+                 version: "1.0"
+        );
+
+
+        // 🔹 Inicializar KeyAuth
+        UnlimitedAPI.init();
+
+
+ //BOTON LOGIN
+ string user = guna2TextBoxUser.Text;
+ string pass = guna2TextBoxPassword.Text;
+
+ if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass))
+ {
+     MessageBox.Show("Por favor ingresa usuario y contraseña.", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+     return;
+ }
+
+ UnlimitedAPI.login(user, pass);
+
+ if (UnlimitedAPI.response.success)
+ {
+   
+
+     // 🔹 Iniciar RPC con el usuario y la fecha de expiración
+     DateTime expiryDate = DateTime.Now.AddDays(30);
+     // ⚠️ Aquí puedes usar UnlimitedAPI.response.expiry si tu KeyAuth lo devuelve
+     RPC.InitializeRPC(user, expiryDate);
+
+     // Abrir panel principal
+     Fake_Lag panel = new Fake_Lag();
+     panel.Show();
+     this.Hide();
+ }
+ else
+ {
+     MessageBox.Show("Error al iniciar sesión: " + UnlimitedAPI.response.message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+ }
+
+
+  string user = guna2TextBoxUser.Text;
+  string pass = guna2TextBoxPassword.Text;
+  string key = guna2TextBox1.Text; // agrega un TextBox para la licencia si no existe
+  if (string.IsNullOrWhiteSpace(user) || string.IsNullOrWhiteSpace(pass) || string.IsNullOrWhiteSpace(key))
+  {
+      MessageBox.Show("Por favor completa todos los campos (usuario, contraseña y licencia).", "Advertencia", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      return;
+  }
+
+
+
+
+  UnlimitedAPI.register(user, pass, key);
+
+  if (UnlimitedAPI.response.success)
+  {
+      MessageBox.Show("Registro exitoso! Ahora puedes iniciar sesión.", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+  }
+  else
+  {
+      MessageBox.Show("Error al registrar: " + UnlimitedAPI.response.message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+  }
+
+
+
+
